@@ -1,0 +1,421 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'maxwelllomnyak@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        isOptionalString(data, 'photoUrl', 600) &&
+        isOptionalString(data, 'schoolName', 160) &&
+        isOptionalString(data, 'county', 80) &&
+        isOptionalString(data, 'tscNumber', 40) &&
+        data.role in ['teacher', 'admin'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedResource(data) {
+      return data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+        data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 60 &&
+        data.learningArea is string && data.learningArea.size() >= 1 && data.learningArea.size() <= 120 &&
+        data.priceKes is int && data.priceKes >= 0 && data.priceKes <= 100000 &&
+        data.fileType is string && data.fileType.size() >= 1 && data.fileType.size() <= 20 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidRecentView(data) {
+      return data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+        data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 60 &&
+        data.priceKes is int && data.priceKes >= 0 && data.priceKes <= 100000 &&
+        isValidTimestamp(data.viewedAt);
+    }
+
+    function isValidAiDraft(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.toolType is string && data.toolType.size() >= 1 && data.toolType.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 60 &&
+        data.learningArea is string && data.learningArea.size() >= 1 && data.learningArea.size() <= 120 &&
+        isOptionalString(data, 'strand', 200) &&
+        isOptionalString(data, 'subStrand', 200) &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 60000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 800 &&
+        data.type is string && data.type.size() >= 1 && data.type.size() <= 40 &&
+        data.read is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidResource(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() >= 2 && data.description.size() <= 2000 &&
+        data.educationLevel is string && data.educationLevel.size() >= 2 && data.educationLevel.size() <= 60 &&
+        data.grade is string && data.grade.size() >= 2 && data.grade.size() <= 60 &&
+        data.learningArea is string && data.learningArea.size() >= 2 && data.learningArea.size() <= 120 &&
+        isOptionalString(data, 'strand', 200) &&
+        isOptionalString(data, 'subStrand', 200) &&
+        data.term is string && data.term.size() >= 1 && data.term.size() <= 30 &&
+        data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 10 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 120 &&
+        data.author is string && data.author.size() >= 2 && data.author.size() <= 120 &&
+        data.copyrightLicence is string && data.copyrightLicence.size() >= 2 && data.copyrightLicence.size() <= 160 &&
+        data.fileType is string && data.fileType.size() >= 2 && data.fileType.size() <= 16 &&
+        data.fileSize is string && data.fileSize.size() >= 1 && data.fileSize.size() <= 30 &&
+        data.priceKes is int && data.priceKes >= 0 && data.priceKes <= 100000 &&
+        data.verificationStatus in ['VERIFIED', 'PENDING', 'OFFICIAL_LINK'] &&
+        data.featured is bool &&
+        isOptionalString(data, 'downloadUrl', 800) &&
+        isOptionalString(data, 'previewText', 20000) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 20 &&
+        data.downloadCount is int && data.downloadCount >= 0 &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 200 &&
+        data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 &&
+        data.resourceTitle is string && data.resourceTitle.size() >= 1 && data.resourceTitle.size() <= 200 &&
+        data.amountKes is int && data.amountKes >= 0 && data.amountKes <= 100000 &&
+        data.paymentMethod in ['STK_PUSH', 'QR_MANUAL'] &&
+        isOptionalString(data, 'phoneNumber', 24) &&
+        isOptionalString(data, 'mpesaCode', 30) &&
+        data.status in ['AWAITING_BACKEND', 'PENDING_VERIFICATION', 'VERIFIED', 'REJECTED', 'FAILED'] &&
+        data.orderRef is string && data.orderRef.size() >= 4 && data.orderRef.size() <= 60 &&
+        isOptionalString(data, 'adminNote', 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPurchase(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 &&
+        data.resourceTitle is string && data.resourceTitle.size() >= 1 && data.resourceTitle.size() <= 200 &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+        data.amountKes is int && data.amountKes >= 0 && data.amountKes <= 100000 &&
+        isOptionalString(data, 'downloadUrl', 800) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDownload(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 &&
+        data.resourceTitle is string && data.resourceTitle.size() >= 1 && data.resourceTitle.size() <= 200 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 180 &&
+        data.body is string && data.body.size() >= 5 && data.body.size() <= 5000 &&
+        data.likesCount is int && data.likesCount >= 0 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReport(data) {
+      return data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+        data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 128 &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 500 &&
+        data.status in ['OPEN', 'RESOLVED', 'DISMISSED'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAnnouncement(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 1500 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 200 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 1000 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // Admins allowlist marker
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Teacher profiles (PII protected: owner or admin only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().role == 'teacher' &&
+        incoming().keys().hasAll(['userId', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'schoolName', 'county', 'tscNumber', 'role', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isOwner(userId) &&
+          incoming().userId == existing().userId &&
+          incoming().role == existing().role &&
+          incoming().email == existing().email &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'schoolName', 'county', 'tscNumber', 'updatedAt'])) ||
+        (isAdmin() &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'schoolName', 'county', 'tscNumber', 'role', 'updatedAt']))
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Saved bookmarks
+      match /saved_resources/{resourceId} {
+        allow get: if isValidId(userId) && isValidId(resourceId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(resourceId) && isOwner(userId) &&
+          incoming().keys().hasAll(['resourceId', 'title', 'category', 'grade', 'learningArea', 'priceKes', 'fileType', 'createdAt']) &&
+          incoming().keys().hasOnly(['resourceId', 'title', 'category', 'grade', 'learningArea', 'priceKes', 'fileType', 'createdAt']) &&
+          isValidSavedResource(incoming());
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(resourceId) && isOwner(userId);
+      }
+
+      // Recently viewed
+      match /recent_views/{resourceId} {
+        allow get: if isValidId(userId) && isValidId(resourceId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create, update: if isValidId(userId) && isValidId(resourceId) && isOwner(userId) &&
+          incoming().keys().hasAll(['resourceId', 'title', 'category', 'grade', 'priceKes', 'viewedAt']) &&
+          incoming().keys().hasOnly(['resourceId', 'title', 'category', 'grade', 'priceKes', 'viewedAt']) &&
+          isValidRecentView(incoming());
+        allow delete: if isValidId(userId) && isValidId(resourceId) && isOwner(userId);
+      }
+
+      // Saved AI-assisted drafts
+      match /ai_drafts/{draftId} {
+        allow get: if isValidId(userId) && isValidId(draftId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(draftId) && isOwner(userId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['userId', 'toolType', 'title', 'grade', 'learningArea', 'content', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'toolType', 'title', 'grade', 'learningArea', 'strand', 'subStrand', 'content', 'createdAt', 'updatedAt']) &&
+          isValidAiDraft(incoming());
+        allow update: if isValidId(userId) && isValidId(draftId) && isOwner(userId) &&
+          isValidAiDraft(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'strand', 'subStrand', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(draftId) && isOwner(userId);
+      }
+
+      // Personal notifications
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(notificationId) && isAdmin() &&
+          incoming().userId == userId &&
+          incoming().keys().hasAll(['userId', 'title', 'message', 'type', 'read', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'message', 'type', 'read', 'createdAt']) &&
+          isValidNotification(incoming());
+        allow update: if isValidId(userId) && isValidId(notificationId) && isOwner(userId) &&
+          isValidNotification(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Marketplace catalog (non-PII; signed-in read, admin write)
+    match /resources/{resourceId} {
+      allow get: if isValidId(resourceId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(resourceId) && isAdmin() &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().keys().hasAll(['title', 'description', 'educationLevel', 'grade', 'learningArea', 'term', 'academicYear', 'category', 'author', 'copyrightLicence', 'fileType', 'fileSize', 'priceKes', 'verificationStatus', 'featured', 'version', 'downloadCount', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'description', 'educationLevel', 'grade', 'learningArea', 'strand', 'subStrand', 'term', 'academicYear', 'category', 'author', 'copyrightLicence', 'fileType', 'fileSize', 'priceKes', 'verificationStatus', 'featured', 'downloadUrl', 'previewText', 'version', 'downloadCount', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        isValidResource(incoming());
+      allow update: if isValidId(resourceId) && isValidResource(incoming()) && (
+        (isAdmin() &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().uploadedBy == existing().uploadedBy) ||
+        (isSignedIn() &&
+          incoming().downloadCount == existing().downloadCount + 1 &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'updatedAt']))
+      );
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    // M-Pesa Payment Orders (zero client-side self-verification!)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(orderId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        incoming().status in ['PENDING_VERIFICATION', 'AWAITING_BACKEND'] &&
+        incoming().keys().hasAll(['userId', 'userEmail', 'resourceId', 'resourceTitle', 'amountKes', 'paymentMethod', 'status', 'orderRef', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'userEmail', 'resourceId', 'resourceTitle', 'amountKes', 'paymentMethod', 'phoneNumber', 'mpesaCode', 'status', 'orderRef', 'adminNote', 'createdAt', 'updatedAt']) &&
+        isValidOrder(incoming()) &&
+        exists(/databases/$(database)/documents/resources/$(incoming().resourceId));
+      allow update: if isValidId(orderId) && isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().resourceId == existing().resourceId &&
+        incoming().orderRef == existing().orderRef &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status in ['PENDING_VERIFICATION', 'AWAITING_BACKEND'] &&
+        incoming().status in ['VERIFIED', 'REJECTED', 'FAILED'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Verified Purchases (ONLY admin/backend can grant entitlement!)
+    match /purchases/{purchaseId} {
+      allow get: if isValidId(purchaseId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(purchaseId) && isAdmin() &&
+        incoming().keys().hasAll(['userId', 'resourceId', 'resourceTitle', 'orderId', 'amountKes', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'resourceId', 'resourceTitle', 'orderId', 'amountKes', 'downloadUrl', 'createdAt']) &&
+        isValidPurchase(incoming());
+      allow update, delete: if false;
+    }
+
+    // Download history log
+    match /downloads/{downloadId} {
+      allow get: if isValidId(downloadId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(downloadId) && isSignedIn() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'resourceId', 'resourceTitle', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'resourceId', 'resourceTitle', 'createdAt']) &&
+        isValidDownload(incoming());
+      allow update, delete: if false;
+    }
+
+    // Educator Community Posts
+    match /community_posts/{postId} {
+      allow get: if isValidId(postId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(postId) && isSignedIn() &&
+        incoming().authorId == request.auth.uid &&
+        incoming().likesCount == 0 &&
+        incoming().keys().hasAll(['authorId', 'authorName', 'category', 'title', 'body', 'likesCount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['authorId', 'authorName', 'category', 'title', 'body', 'likesCount', 'createdAt', 'updatedAt']) &&
+        isValidCommunityPost(incoming());
+      allow update: if isValidId(postId) && isSignedIn() && isValidCommunityPost(incoming()) && (
+        (incoming().authorId == existing().authorId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().likesCount == existing().likesCount + 1 &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])) ||
+        ((existing().authorId == request.auth.uid || isAdmin()) &&
+         incoming().authorId == existing().authorId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'updatedAt']))
+      );
+      allow delete: if isValidId(postId) && isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // Moderation reports
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(reportId) && isSignedIn() &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'OPEN' &&
+        incoming().keys().hasAll(['reporterId', 'postId', 'reason', 'status', 'createdAt']) &&
+        incoming().keys().hasOnly(['reporterId', 'postId', 'reason', 'status', 'createdAt']) &&
+        isValidReport(incoming());
+      allow update: if isValidId(reportId) && isAdmin() &&
+        isValidReport(incoming()) &&
+        incoming().reporterId == existing().reporterId &&
+        incoming().postId == existing().postId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // Platform announcements
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(announcementId) && isAdmin() &&
+        incoming().keys().hasAll(['title', 'message', 'authorName', 'createdAt']) &&
+        incoming().keys().hasOnly(['title', 'message', 'authorName', 'createdAt']) &&
+        isValidAnnouncement(incoming());
+      allow update: if isValidId(announcementId) && isAdmin() &&
+        isValidAnnouncement(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message']);
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // Immutable admin audit logs
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

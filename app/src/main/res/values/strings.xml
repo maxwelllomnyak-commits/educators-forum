@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Educators Forum</string>
+    <string name="brand_tagline">Connecting Educators. Inspiring Learning. Transforming Education.</string>
+    <string name="brand_digital_home">A Digital Home for Every Educator.</string>
+    <string name="founder_credit">Designed and Developed by LERTE MAXWELL · Kenya</string>
+    <string name="hero_headline">EVERY RESOURCE A TEACHER NEEDS. ONE DIGITAL DESTINATION.</string>
+    <string name="hero_subheading">Access quality teaching documents, curriculum-aligned resources and professional learning materials through Educators Forum.</string>
+    <string name="cd_logo">Educators Forum official logo</string>
+    <string name="cd_mpesa_qr">Official M-Pesa payment QR code</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_search">Search resources</string>
+    <string name="cd_save">Save to library</string>
+    <string name="cd_saved">Saved in library</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_sign_out">Sign out</string>
+    <string name="disclaimer_independence">Educators Forum is an independent platform and is not affiliated with, sponsored by, or endorsed by KICD or TSC.</string>
+    <string name="ai_draft_warning">AI-Assisted Draft — Always review for Kenyan CBE curriculum accuracy before classroom use.</string>
+</resources>

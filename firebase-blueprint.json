@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated teacher profile and account metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Teacher full name" },
+        "email": { "type": "string", "description": "Verified Google email address" },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL" },
+        "schoolName": { "type": "string", "description": "Optional school or institution" },
+        "county": { "type": "string", "description": "Optional Kenyan county" },
+        "tscNumber": { "type": "string", "description": "Optional TSC reference" },
+        "role": { "type": "string", "enum": ["teacher", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "SavedResource": {
+      "title": "SavedResource",
+      "description": "Teacher bookmarked teaching document",
+      "type": "object",
+      "properties": {
+        "resourceId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "grade": { "type": "string" },
+        "learningArea": { "type": "string" },
+        "priceKes": { "type": "integer" },
+        "fileType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resourceId", "title", "category", "grade", "learningArea", "priceKes", "fileType", "createdAt"]
+    },
+    "RecentView": {
+      "title": "RecentView",
+      "description": "Recently viewed document history",
+      "type": "object",
+      "properties": {
+        "resourceId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "grade": { "type": "string" },
+        "priceKes": { "type": "integer" },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resourceId", "title", "category", "grade", "priceKes", "viewedAt"]
+    },
+    "AiDraft": {
+      "title": "AiDraft",
+      "description": "AI-assisted CBE teaching document draft saved by teacher",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "toolType": { "type": "string" },
+        "title": { "type": "string" },
+        "grade": { "type": "string" },
+        "learningArea": { "type": "string" },
+        "strand": { "type": "string" },
+        "subStrand": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "toolType", "title", "grade", "learningArea", "content", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Teacher notification message",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "TeachingResource": {
+      "title": "TeachingResource",
+      "description": "CBE teaching resource document metadata",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "grade": { "type": "string" },
+        "learningArea": { "type": "string" },
+        "strand": { "type": "string" },
+        "subStrand": { "type": "string" },
+        "term": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "category": { "type": "string" },
+        "author": { "type": "string" },
+        "copyrightLicence": { "type": "string" },
+        "fileType": { "type": "string" },
+        "fileSize": { "type": "string" },
+        "priceKes": { "type": "integer" },
+        "verificationStatus": { "type": "string", "enum": ["VERIFIED", "PENDING", "OFFICIAL_LINK"] },
+        "featured": { "type": "boolean" },
+        "downloadUrl": { "type": "string" },
+        "previewText": { "type": "string" },
+        "version": { "type": "string" },
+        "downloadCount": { "type": "integer" },
+        "uploadedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "educationLevel", "grade", "learningArea", "term", "academicYear", "category", "author", "copyrightLicence", "fileType", "fileSize", "priceKes", "verificationStatus", "featured", "version", "downloadCount", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "M-Pesa payment order for a KSh 5 document download",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "resourceTitle": { "type": "string" },
+        "amountKes": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["STK_PUSH", "QR_MANUAL"] },
+        "phoneNumber": { "type": "string" },
+        "mpesaCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["AWAITING_BACKEND", "PENDING_VERIFICATION", "VERIFIED", "REJECTED", "FAILED"] },
+        "orderRef": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "resourceId", "resourceTitle", "amountKes", "paymentMethod", "status", "orderRef", "createdAt", "updatedAt"]
+    },
+    "PurchaseRecord": {
+      "title": "PurchaseRecord",
+      "description": "Admin/server verified unlocked document entitlement",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "resourceTitle": { "type": "string" },
+        "orderId": { "type": "string" },
+        "amountKes": { "type": "integer" },
+        "downloadUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "resourceId", "resourceTitle", "orderId", "amountKes", "createdAt"]
+    },
+    "DownloadLog": {
+      "title": "DownloadLog",
+      "description": "Document download history entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "resourceTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "resourceId", "resourceTitle", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Educator community discussion or resource post",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "category", "title", "body", "likesCount", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Community moderation report",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "postId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "postId", "reason", "status", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide administrator announcement",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "authorName", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrator audit trail entry",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Teacher profiles isolated per authenticated owner or admin"
+    },
+    "/users/{userId}/saved_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/SavedResource" },
+      "description": "Owner bookmarked teaching resources"
+    },
+    "/users/{userId}/recent_views/{resourceId}": {
+      "schema": { "$ref": "#/entities/RecentView" },
+      "description": "Owner recently viewed resources"
+    },
+    "/users/{userId}/ai_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/AiDraft" },
+      "description": "Owner saved AI-assisted draft documents"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Owner personal notifications"
+    },
+    "/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/TeachingResource" },
+      "description": "Marketplace teaching resource metadata"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "M-Pesa payment orders; only admins may mark VERIFIED or REJECTED"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseRecord" },
+      "description": "Verified document purchase entitlements; admin/server write only"
+    },
+    "/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadLog" },
+      "description": "User download history logs"
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Educator community discussions and articles"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Moderation reports submitted by teachers"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform announcements published by admin"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit trail"
+    }
+  }
+}

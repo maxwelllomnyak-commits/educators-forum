@@ -1,0 +1,6 @@
+{
+  "name": "Educators Forum",
+  "description": "Kenya's digital CBE teaching resource marketplace, official curriculum directory, educator community, M-Pesa payment gateway, and AI Teacher Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
